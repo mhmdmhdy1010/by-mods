@@ -1,0 +1,53 @@
+name: Auto Update Manifest
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '*.jar'
+
+permissions:
+  contents: write
+
+jobs:
+  update-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update manifest with new JAR versions
+        run: |
+          python3 -c '
+          import json, glob, re
+
+          MANIFEST_FILE = "by-mods.json"
+          BASE_URL = "https://raw.githubusercontent.com/mhmdmhdy1010/by-mods/main"
+
+          with open(MANIFEST_FILE, "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          jar_files = glob.glob("*.jar")
+
+          for mod in data.get("mods", []):
+              mod_id = mod["id"]
+              for jar in jar_files:
+                  match = re.match(rf"^{re.escape(mod_id)}-(.+)\.jar$", jar)
+                  if match:
+                      new_ver = match.group(1)
+                      mod["version"] = new_ver
+                      mod["file_name"] = jar
+                      mod["download_url"] = f"{BASE_URL}/{jar}"
+                      break
+
+          with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          '
+
+      - name: Commit and push updated manifest
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add .
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update manifest versions" && git push)
