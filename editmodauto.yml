@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - '*.jar'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,9 +21,9 @@ jobs:
       - name: Update manifest with new JAR versions
         run: |
           python3 -c '
-          import json, glob, re
+          import json, glob, re, os
 
-          MANIFEST_FILE = "by-mods.json"
+          MANIFEST_FILE = "by-mods.json" if os.path.exists("by-mods.json") else "by-mods"
           BASE_URL = "https://raw.githubusercontent.com/mhmdmhdy1010/by-mods/main"
 
           with open(MANIFEST_FILE, "r", encoding="utf-8") as f:
@@ -33,7 +34,7 @@ jobs:
           for mod in data.get("mods", []):
               mod_id = mod["id"]
               for jar in jar_files:
-                  match = re.match(rf"^{re.escape(mod_id)}-(.+)\.jar$", jar)
+                  match = re.match(rf"^{re.escape(mod_id)}-(.+)\.jar$", jar, re.IGNORECASE)
                   if match:
                       new_ver = match.group(1)
                       mod["version"] = new_ver
