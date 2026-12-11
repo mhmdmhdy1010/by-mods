@@ -1,1 +1,22 @@
-
+{
+  "mods": [
+    {
+      "id": "arabicsize",
+      "name": "Arabic Size",
+      "version": "1.0.0",
+      "description": "المود الرئيسي للعالم العربي",
+      "icon_url": "",
+      "download_url": "https://raw.githubusercontent.com/mhmdmhdy1010/by-mods/main/arabicsize-1.0.0.jar",
+      "file_name": "arabicsize-1.0.0.jar"
+    },
+    {
+      "id": "linkcraft",
+      "name": "LinkCraft",
+      "version": "1.0.0",
+      "description": "مود LinkCraft",
+      "icon_url": "",
+      "download_url": "https://raw.githubusercontent.com/mhmdmhdy1010/by-mods/main/linkcraft-1.0.0.jar",
+      "file_name": "linkcraft-1.0.0.jar"
+    }
+  ]
+}
